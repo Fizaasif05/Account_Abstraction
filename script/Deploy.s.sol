@@ -40,9 +40,7 @@ contract Deploy is Script {
         vm.startBroadcast(deployerKey);
 
         // 1. Deploy Factory
-        SimpleAccountFactory factory = new SimpleAccountFactory(
-            IEntryPoint(entryPointAddr)
-        );
+        SimpleAccountFactory factory = new SimpleAccountFactory(IEntryPoint(entryPointAddr));
         console.log("Factory       :", address(factory));
 
         // 2. Predict wallet address (counterfactual — before deployment)

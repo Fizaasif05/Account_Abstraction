@@ -51,27 +51,13 @@ contract SimpleAccountFactory {
      * @return       Predicted wallet address
      */
     function getAddress(address owner, uint256 salt) public view returns (address) {
-        bytes memory bytecode = abi.encodePacked(
-            type(SimpleAccount).creationCode,
-            abi.encode(entryPoint)
-        );
+        bytes memory bytecode = abi.encodePacked(type(SimpleAccount).creationCode, abi.encode(entryPoint));
 
         bytes32 bytecodeHash = keccak256(bytecode);
 
         // Standard CREATE2 address formula
         return address(
-            uint160(
-                uint256(
-                    keccak256(
-                        abi.encodePacked(
-                            bytes1(0xff),
-                            address(this),
-                            bytes32(salt),
-                            bytecodeHash
-                        )
-                    )
-                )
-            )
+            uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), address(this), bytes32(salt), bytecodeHash))))
         );
     }
 
@@ -83,9 +69,6 @@ contract SimpleAccountFactory {
      * @return       Packed initCode bytes
      */
     function getInitCode(address owner, uint256 salt) external view returns (bytes memory) {
-        return abi.encodePacked(
-            address(this),
-            abi.encodeCall(this.createAccount, (owner, salt))
-        );
+        return abi.encodePacked(address(this), abi.encodeCall(this.createAccount, (owner, salt)));
     }
 }

@@ -29,10 +29,7 @@ contract SimpleAccount is BaseAccount {
 
     // ─── Modifiers ───────────────────────────────────────────────────────────
     modifier onlyOwnerOrEntryPoint() {
-        require(
-            msg.sender == owner || msg.sender == address(_entryPoint),
-            "SimpleAccount: not owner or entryPoint"
-        );
+        require(msg.sender == owner || msg.sender == address(_entryPoint), "SimpleAccount: not owner or entryPoint");
         _;
     }
 
@@ -60,17 +57,19 @@ contract SimpleAccount is BaseAccount {
      * @dev    EntryPoint calls this before execution
      * @return validationData  0 = valid, 1 = invalid (SIG_VALIDATION_FAILED)
      */
-    function _validateSignature(
-        PackedUserOperation calldata userOp,
-        bytes32 userOpHash
-    ) internal view override returns (uint256 validationData) {
+    function _validateSignature(PackedUserOperation calldata userOp, bytes32 userOpHash)
+        internal
+        view
+        override
+        returns (uint256 validationData)
+    {
         bytes32 ethSignedHash = userOpHash.toEthSignedMessageHash();
         address recovered = ethSignedHash.recover(userOp.signature);
 
         if (recovered != owner) {
-    return 1; // SIG_VALIDATION_FAILED
-}
-return 0; // valid
+            return 1; // SIG_VALIDATION_FAILED
+        }
+        return 0; // valid
     }
 
     // ─── Execution ────────────────────────────────────────────────────────────
@@ -81,11 +80,7 @@ return 0; // valid
      * @param value   ETH to send
      * @param data    Calldata
      */
-    function execute(
-        address target,
-        uint256 value,
-        bytes calldata data
-    ) external override onlyOwnerOrEntryPoint {
+    function execute(address target, uint256 value, bytes calldata data) external override onlyOwnerOrEntryPoint {
         (bool success, bytes memory result) = target.call{value: value}(data);
         if (!success) {
             assembly {
@@ -101,15 +96,11 @@ return 0; // valid
      * @param values   Array of ETH values
      * @param datas    Array of calldatas
      */
-    function executeBatch(
-        address[] calldata targets,
-        uint256[] calldata values,
-        bytes[] calldata datas
-    ) external onlyOwnerOrEntryPoint {
-        require(
-            targets.length == values.length && values.length == datas.length,
-            "SimpleAccount: length mismatch"
-        );
+    function executeBatch(address[] calldata targets, uint256[] calldata values, bytes[] calldata datas)
+        external
+        onlyOwnerOrEntryPoint
+    {
+        require(targets.length == values.length && values.length == datas.length, "SimpleAccount: length mismatch");
         for (uint256 i = 0; i < targets.length; i++) {
             (bool success, bytes memory result) = targets[i].call{value: values[i]}(datas[i]);
             if (!success) {
